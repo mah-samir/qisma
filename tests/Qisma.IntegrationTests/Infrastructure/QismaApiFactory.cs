@@ -3,6 +3,7 @@ using System.Text;
 using Microsoft.AspNetCore.Hosting;
 using Microsoft.AspNetCore.Mvc.Testing;
 using Microsoft.AspNetCore.Mvc.Testing.Handlers;
+using Microsoft.Extensions.Caching.Hybrid;
 using Microsoft.Extensions.DependencyInjection;
 using Microsoft.Extensions.Time.Testing;
 using Npgsql;
@@ -47,6 +48,16 @@ public sealed class QismaApiFactory : WebApplicationFactory<Program>, IAsyncLife
         await connection.OpenAsync();
         await respawner!.ResetAsync(connection);
         Rates.Reset();
+        await ResetCachedRatesAsync();
+    }
+
+    public async Task ResetCachedRatesAsync()
+    {
+        var cache = Services.GetRequiredService<HybridCache>();
+        foreach (var code in FakeRatesHandler.UsdRates.Keys)
+        {
+            await cache.RemoveAsync($"rates:{code}");
+        }
     }
 
     /// <summary>A client that keeps cookies and sends the antiforgery header on writes, as Angular's HttpClient does.</summary>

@@ -164,14 +164,24 @@ public sealed class DemoCleanupService(
             return 0;
         }
 
-        await using var transaction = await db.Database.BeginTransactionAsync(cancellationToken);
-        // Groups a sandbox owns go with it (members, expenses, payments and history by cascade).
-        await db.Groups
-            .Where(g => g.Members.Any(m => m.Role == MemberRole.Owner && m.UserId != null && expired.Contains(m.UserId.Value)))
-            .ExecuteDeleteAsync(cancellationToken);
-        await db.IdempotencyRecords.Where(r => expired.Contains(r.UserId)).ExecuteDeleteAsync(cancellationToken);
-        await db.Users.Where(u => expired.Contains(u.Id)).ExecuteDeleteAsync(cancellationToken);
-        await transaction.CommitAsync(cancellationToken);
+        // Retries (EnableRetryOnFailure) must wrap the whole transaction, so it runs through the execution strategy.
+        await db.Database.CreateExecutionStrategy().ExecuteAsync(async ct =>
+        {
+            await using var transaction = await db.Database.BeginTransactionAsync(ct);
+            var groups = await db.Groups
+                .Where(g => g.Members.Any(m => m.Role == MemberRole.Owner && m.UserId != null && expired.Contains(m.UserId.Value)))
+                .Select(g => g.Id)
+                .ToListAsync(ct);
+            // Shares, expenses and payments point at members without cascading (so a member with history can't be
+            // deleted by accident), so the sandbox's rows go child first rather than through one group cascade.
+            await db.ExpenseShares.Where(s => db.Expenses.Any(e => e.Id == s.ExpenseId && groups.Contains(e.GroupId))).ExecuteDeleteAsync(ct);
+            await db.Expenses.Where(e => groups.Contains(e.GroupId)).ExecuteDeleteAsync(ct);
+            await db.Settlements.Where(s => groups.Contains(s.GroupId)).ExecuteDeleteAsync(ct);
+            await db.Groups.Where(g => groups.Contains(g.Id)).ExecuteDeleteAsync(ct);
+            await db.IdempotencyRecords.Where(r => expired.Contains(r.UserId)).ExecuteDeleteAsync(ct);
+            await db.Users.Where(u => expired.Contains(u.Id)).ExecuteDeleteAsync(ct);
+            await transaction.CommitAsync(ct);
+        }, cancellationToken);
         return expired.Count;
     }
 }

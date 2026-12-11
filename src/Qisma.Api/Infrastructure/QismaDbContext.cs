@@ -61,9 +61,8 @@ public sealed class QismaDbContext(DbContextOptions<QismaDbContext> options)
             member.HasIndex(m => m.UserId);
         });
 
-        // Links to members use NO ACTION rather than RESTRICT: Postgres checks NO ACTION at the end of the statement,
-        // so deleting a whole group (members, expenses and payments together by cascade) works, while deleting a
-        // single member who still has expenses is refused.
+        // Links to members never cascade, so a member who still has expenses or payments can't be deleted by
+        // accident. Deleting a whole group therefore removes shares, expenses and payments first (see DemoCleanupService).
         builder.Entity<Expense>(expense =>
         {
             expense.Property(e => e.Id).ValueGeneratedNever();
