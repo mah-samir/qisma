@@ -22,27 +22,41 @@ public static class BalanceCalculator
         IEnumerable<ExpenseLedgerEntry> expenses,
         IEnumerable<SettlementLedgerEntry> settlements)
     {
-        var paid = members.ToDictionary(m => m, _ => 0L);
-        var share = members.ToDictionary(m => m, _ => 0L);
-        var settled = members.ToDictionary(m => m, _ => 0L);
-
+        var paid = new Dictionary<Guid, long>();
+        var share = new Dictionary<Guid, long>();
         foreach (var expense in expenses)
         {
-            paid[expense.PaidBy] = checked(paid[expense.PaidBy] + expense.Amount);
+            paid[expense.PaidBy] = checked(paid.GetValueOrDefault(expense.PaidBy) + expense.Amount);
             foreach (var part in expense.Shares)
             {
-                share[part.MemberId] = checked(share[part.MemberId] + part.Minor);
+                share[part.MemberId] = checked(share.GetValueOrDefault(part.MemberId) + part.Minor);
             }
         }
 
+        return FromTotals(members, paid, share, settlements);
+    }
+
+    /// <summary>The same rule from totals already added up per member (what the database query returns).</summary>
+    public static IReadOnlyList<MemberBalance> FromTotals(
+        IReadOnlyList<Guid> members,
+        IReadOnlyDictionary<Guid, long> paidByMember,
+        IReadOnlyDictionary<Guid, long> shareByMember,
+        IEnumerable<SettlementLedgerEntry> settlements)
+    {
+        var settled = new Dictionary<Guid, long>();
         foreach (var payment in settlements)
         {
-            settled[payment.From] = checked(settled[payment.From] + payment.Amount);
-            settled[payment.To] = checked(settled[payment.To] - payment.Amount);
+            settled[payment.From] = checked(settled.GetValueOrDefault(payment.From) + payment.Amount);
+            settled[payment.To] = checked(settled.GetValueOrDefault(payment.To) - payment.Amount);
         }
 
         return members
-            .Select(m => new MemberBalance(m, paid[m], share[m], paid[m] - share[m] + settled[m]))
+            .Select(m =>
+            {
+                var paid = paidByMember.GetValueOrDefault(m);
+                var share = shareByMember.GetValueOrDefault(m);
+                return new MemberBalance(m, paid, share, paid - share + settled.GetValueOrDefault(m));
+            })
             .ToList();
     }
 }
