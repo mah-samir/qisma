@@ -1,0 +1,11 @@
+<Solution>
+  <Folder Name="/src/">
+    <Project Path="src/Qisma.Api/Qisma.Api.csproj" />
+    <Project Path="src/Qisma.AppHost/Qisma.AppHost.csproj" />
+    <Project Path="src/Qisma.ServiceDefaults/Qisma.ServiceDefaults.csproj" />
+  </Folder>
+  <Folder Name="/tests/">
+    <Project Path="tests/Qisma.IntegrationTests/Qisma.IntegrationTests.csproj" />
+    <Project Path="tests/Qisma.UnitTests/Qisma.UnitTests.csproj" />
+  </Folder>
+</Solution>

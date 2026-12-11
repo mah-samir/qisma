@@ -1,0 +1,13 @@
+bin/
+obj/
+*.user
+.vs/
+.idea/
+TestResults/
+node_modules/
+client/dist/
+client/.angular/
+client/test-results/
+client/playwright-report/
+src/Qisma.Api/wwwroot/
+.env

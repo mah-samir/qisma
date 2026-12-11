@@ -1,0 +1,13 @@
+<Project Sdk="Aspire.AppHost.Sdk/17.0.1">
+  <PropertyGroup>
+    <OutputType>Exe</OutputType>
+    <UserSecretsId>qisma-apphost</UserSecretsId>
+  </PropertyGroup>
+  <ItemGroup>
+    <PackageReference Include="Aspire.Hosting.PostgreSQL" />
+    <PackageReference Include="Aspire.Hosting.JavaScript" />
+  </ItemGroup>
+  <ItemGroup>
+    <ProjectReference Include="..\Qisma.Api\Qisma.Api.csproj" />
+  </ItemGroup>
+</Project>
