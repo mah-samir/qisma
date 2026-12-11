@@ -66,6 +66,7 @@ public sealed class QismaApiFactory : WebApplicationFactory<Program>, IAsyncLife
         builder.UseSetting("RateLimits:AuthPerMinute", "1000");
         builder.UseSetting("RateLimits:DemosPerHour", "1000");
         builder.UseSetting("Demo:CleanupEnabled", "false");
+        builder.UseSetting("Logging:LogLevel:Default", "Warning");
         builder.ConfigureServices(services =>
         {
             services.AddSingleton<TimeProvider>(Clock);

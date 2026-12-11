@@ -40,6 +40,9 @@ builder.Services
     .AddIdentityCore<AppUser>(options =>
     {
         options.User.RequireUniqueEmail = true;
+        // The user name is the e-mail address, which is already validated; Identity's
+        // default character list would reject valid addresses such as o'brien@...
+        options.User.AllowedUserNameCharacters = string.Empty;
         options.Password.RequiredLength = 8;
         options.Password.RequireNonAlphanumeric = false;
         options.Password.RequireUppercase = false;

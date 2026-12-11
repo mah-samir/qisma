@@ -24,7 +24,7 @@ public sealed class ApiClient(HttpClient http) : IDisposable
     {
         await Http.GetAsync("/api/auth/session");
         var response = await Http.PostAsJsonAsync("/api/auth/register",
-            new RegisterRequest($"{name.ToLowerInvariant()}-{Guid.NewGuid():N}@example.com", "Passw0rd!", name), Json);
+            new RegisterRequest($"{name.ToLowerInvariant().Replace(' ', '.')}-{Guid.NewGuid():N}@example.com", "Passw0rd!", name), Json);
         await EnsureSuccess(response);
         return (await response.Content.ReadFromJsonAsync<SessionResponse>(Json))!.User!;
     }
