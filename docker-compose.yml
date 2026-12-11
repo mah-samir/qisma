@@ -1,0 +1,32 @@
+# Runs the production image with Postgres: `docker compose up --build`, then open http://localhost:8080.
+# The Playwright tests in CI run against this too.
+services:
+  postgres:
+    image: postgres:17-alpine
+    environment:
+      POSTGRES_DB: qisma
+      POSTGRES_USER: qisma
+      POSTGRES_PASSWORD: qisma-local-only
+    volumes:
+      - postgres-data:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U qisma -d qisma"]
+      interval: 2s
+      timeout: 3s
+      retries: 30
+
+  app:
+    build: .
+    image: qisma
+    depends_on:
+      postgres:
+        condition: service_healthy
+    environment:
+      ConnectionStrings__qisma: Host=postgres;Database=qisma;Username=qisma;Password=qisma-local-only
+      RateLimits__AuthPerMinute: ${AUTH_PER_MINUTE:-10}
+      RateLimits__DemosPerHour: ${DEMOS_PER_HOUR:-10}
+    ports:
+      - "8080:8080"
+
+volumes:
+  postgres-data:

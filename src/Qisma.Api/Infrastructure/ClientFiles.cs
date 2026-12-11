@@ -20,6 +20,7 @@ internal static partial class ClientFiles
         },
     };
 
-    [GeneratedRegex(@"-[A-Z0-9]{8}\.(js|css|woff2?)$")]
+    // Angular names files like main-ZLB6HWUD.js and chunk-PQ_2u3-d.js.
+    [GeneratedRegex(@"-[A-Za-z0-9_-]{8}\.(js|css|woff2?)$")]
     private static partial Regex HashedName();
 }

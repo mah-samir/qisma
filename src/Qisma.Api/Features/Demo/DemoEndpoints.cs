@@ -158,7 +158,7 @@ public sealed class DemoCleanupService(
         var db = scope.ServiceProvider.GetRequiredService<QismaDbContext>();
         var cutoff = clock.GetUtcNow() - options.Value.Lifetime;
 
-        var expired = await db.Users.Where(u => u.IsDemo && u.CreatedAt < cutoff).Select(u => u.Id).Take(500).ToListAsync(cancellationToken);
+        var expired = await db.Users.Where(u => u.IsDemo && u.CreatedAt < cutoff).OrderBy(u => u.CreatedAt).Select(u => u.Id).Take(500).ToListAsync(cancellationToken);
         if (expired.Count == 0)
         {
             return 0;

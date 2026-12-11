@@ -1,0 +1,13 @@
+**/bin/
+**/obj/
+**/node_modules/
+**/.angular/
+**/dist/
+**/playwright-report/
+**/test-results/
+.git/
+.vs/
+.vscode/
+.idea/
+*.user
+.env

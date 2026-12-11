@@ -35,7 +35,7 @@ import { AuthStore } from '../../core/auth.store';
             <span class="font-semibold tabular-nums">{{ row.amount }}</span>
           </div>
         }
-        <p class="text-xs text-ink/50">An example: four friends, a week of shared costs, three payments to settle everything.</p>
+        <p class="text-xs text-ink/50">From the demo: four friends, two currencies, three payments to settle everything.</p>
       </div>
     </section>
     <section class="grid gap-4 py-6 sm:grid-cols-3">
@@ -56,9 +56,9 @@ export class HomePage {
   protected readonly error = signal<string | null>(null);
 
   protected readonly example = [
-    { from: 'Laila', to: 'You', amount: 'EGP 2,141.50' },
-    { from: 'Sara', to: 'Omar', amount: 'EGP 1,312.25' },
-    { from: 'Laila', to: 'Omar', amount: 'EGP 466.00' },
+    { from: 'Omar', to: 'Sara', amount: 'EGP 1,742.50' },
+    { from: 'Laila', to: 'You', amount: 'EGP 1,037.50' },
+    { from: 'Omar', to: 'You', amount: 'EGP 385.00' },
   ];
 
   protected readonly features = [
