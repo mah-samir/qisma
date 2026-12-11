@@ -1,0 +1,19 @@
+version: 2
+updates:
+  - package-ecosystem: nuget
+    directory: /
+    schedule: { interval: monthly }
+    groups:
+      dotnet: { patterns: ["*"] }
+  - package-ecosystem: npm
+    directory: /client
+    schedule: { interval: monthly }
+    groups:
+      angular: { patterns: ["@angular/*", "@angular-devkit/*", "@ngrx/*"] }
+      everything-else: { patterns: ["*"] }
+  - package-ecosystem: github-actions
+    directory: /
+    schedule: { interval: monthly }
+  - package-ecosystem: docker
+    directory: /
+    schedule: { interval: monthly }

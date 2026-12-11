@@ -1,0 +1,103 @@
+name: CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ci-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  api:
+    name: API tests
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-dotnet@v4
+        with:
+          global-json-file: global.json
+      - run: dotnet restore Qisma.slnx
+      - run: dotnet build Qisma.slnx --no-restore --configuration Release
+      - name: Unit tests
+        run: dotnet test --project tests/Qisma.UnitTests --no-build --configuration Release
+      - name: Integration tests (real PostgreSQL in Docker via Testcontainers)
+        run: dotnet test --project tests/Qisma.IntegrationTests --no-build --configuration Release
+
+  client:
+    name: Angular tests and build
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: client
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+          cache-dependency-path: client/package-lock.json
+      - run: npm ci
+      - run: npm run test:ci
+      - run: npx ng build
+      - name: Type-check the end-to-end tests
+        run: npx tsc -p e2e/tsconfig.json
+
+  e2e:
+    name: End-to-end (Docker image + Playwright)
+    runs-on: ubuntu-latest
+    needs: [api, client]
+    steps:
+      - uses: actions/checkout@v4
+      - name: Build and start the app
+        run: docker compose up --build --detach --wait
+        env:
+          AUTH_PER_MINUTE: 1000
+          DEMOS_PER_HOUR: 1000
+      - name: Wait until the app is ready
+        run: |
+          for i in $(seq 1 60); do
+            curl --silent --fail http://localhost:8080/health/ready && exit 0
+            sleep 2
+          done
+          docker compose logs app
+          exit 1
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+          cache-dependency-path: client/package-lock.json
+      - run: npm ci
+        working-directory: client
+      - run: npx playwright install --with-deps chromium
+        working-directory: client
+      - run: npx playwright test
+        working-directory: client
+      - name: App logs
+        if: failure()
+        run: docker compose logs app
+      - uses: actions/upload-artifact@v4
+        if: failure()
+        with:
+          name: playwright-report
+          path: client/playwright-report
+          retention-days: 7
+      - if: always()
+        run: docker compose down --volumes
+
+  deploy:
+    name: Deploy
+    runs-on: ubuntu-latest
+    needs: [e2e]
+    if: github.event_name == 'push' && github.ref == 'refs/heads/main'
+    steps:
+      - name: Trigger the Render deploy hook (skipped when the secret isn't set)
+        env:
+          DEPLOY_HOOK: ${{ secrets.RENDER_DEPLOY_HOOK_URL }}
+        run: |
+          if [ -z "$DEPLOY_HOOK" ]; then echo "No RENDER_DEPLOY_HOOK_URL secret, skipping."; exit 0; fi
+          curl --silent --fail --output /dev/null -X POST "$DEPLOY_HOOK"
