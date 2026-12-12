@@ -21,7 +21,7 @@ COPY src/Qisma.Api/ src/Qisma.Api/
 RUN dotnet publish src/Qisma.Api/Qisma.Api.csproj -c Release -o /app/publish --no-restore
 
 # 3. Runtime
-FROM mcr.microsoft.com/dotnet/aspnet:10.0
+FROM mcr.microsoft.com/dotnet/aspnet:11.0
 WORKDIR /app
 ENV ASPNETCORE_HTTP_PORTS=8080 \
     DOTNET_CLI_TELEMETRY_OPTOUT=1
