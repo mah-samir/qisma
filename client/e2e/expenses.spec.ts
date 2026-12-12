@@ -23,7 +23,7 @@ test('an exact split shows what is left to assign and only saves when it adds up
 
   await expect(page.getByRole('dialog')).toHaveCount(0);
   await expect(page.getByRole('button', { name: 'Edit Internet' })).toBeVisible();
-  await expect(page.getByText('You are owed')).toBeVisible();
+  await expect(page.getByText('You are owed').first()).toBeVisible();
   await expect(page.getByText(/EGP\s150\.00/).first()).toBeVisible();
 });
 
@@ -37,7 +37,7 @@ test('a deleted expense can be brought back', async ({ page }) => {
   await page.getByRole('dialog').getByRole('button', { name: 'Add expense' }).click();
 
   await page.getByRole('button', { name: 'Edit Pizza' }).click();
-  await page.getByRole('button', { name: 'Delete' }).click();
+  await page.getByRole('button', { name: 'Delete', exact: true }).click();
   await expect(page.getByText('Deleted “Pizza”.')).toBeVisible();
   await page.getByRole('button', { name: 'Undo' }).click();
   await expect(page.getByRole('button', { name: 'Edit Pizza' })).toBeVisible();

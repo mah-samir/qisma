@@ -16,7 +16,7 @@ export async function createGroup(page: Page, name: string, people: string[]) {
   await page.getByLabel('Name', { exact: true }).fill(name);
   for (const [i, person] of people.entries()) {
     if (i > 0) await page.getByRole('button', { name: '+ Add a person' }).click();
-    await page.getByLabel(`Person ${i + 2}`).fill(person);
+    await page.getByRole('textbox', { name: `Person ${i + 2}`, exact: true }).fill(person);
   }
   await page.getByRole('button', { name: 'Create group' }).click();
   await expect(page.getByRole('heading', { level: 1, name })).toBeVisible();

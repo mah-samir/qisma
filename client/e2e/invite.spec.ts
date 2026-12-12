@@ -12,7 +12,7 @@ test('a friend joins through an invite link and takes over their seat', async ({
   await owner.getByRole('dialog').getByRole('button', { name: 'Add expense' }).click();
   await expect(owner.getByRole('dialog')).toHaveCount(0);
 
-  await owner.getByRole('button', { name: 'Invite' }).click();
+  await owner.getByRole('button', { name: 'Invite', exact: true }).click();
   await owner.getByRole('button', { name: 'Create link' }).click();
   const link = await owner.getByLabel('Invite link').inputValue();
   expect(link).toContain('/join/');
@@ -30,7 +30,7 @@ test('a friend joins through an invite link and takes over their seat', async ({
 
   await friend.getByRole('button', { name: 'Join the group' }).click();
   await expect(friend.getByRole('heading', { level: 1, name: 'Siwa trip' })).toBeVisible();
-  await expect(friend.getByText('You owe')).toBeVisible();
+  await expect(friend.getByText('You owe').first()).toBeVisible();
   await expect(friend.getByText(/EGP\s1,000\.00/).first()).toBeVisible();
   await friendContext.close();
 });
